@@ -9,13 +9,15 @@ test("Validate Login Error Message", async({page}) => {
     let accountButton : Locator = page.getByRole('button', { name: 'Create a Free Trial Account' })
     let errorMessage : Locator = page.locator("form[id='free-trial-step1'] div[class*='invalid-reason']")
 
-    await emailElement.fill("aganesh@gmail.com")
-    await receiveCheckBoxElement.click()
-    await privacyCheckbox.click()
+    let inputEmail : string = "test@gmail.com"
+    let inputArray : Array<string> = inputEmail.split("@")
+    let domain : string = inputArray[inputArray.length - 1]
+    await emailElement.fill(inputEmail)
+    await receiveCheckBoxElement.check()
+    await privacyCheckbox.check()
     await accountButton.click()
 
     let actualMessage = await errorMessage.textContent()
-    expect(actualMessage).toEqual("gmail.com doesn't look like a business domain. Please use your business email.")
-   // await page.pause()
+    expect(actualMessage).toEqual(`${domain} doesn't look like a business domain. Please use your business email.`)
 
 })
