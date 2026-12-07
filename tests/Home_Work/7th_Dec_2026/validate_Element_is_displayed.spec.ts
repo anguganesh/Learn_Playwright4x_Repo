@@ -26,7 +26,4 @@ test("Validate Login is Successful", async({page}) => {
     // Validate Make Appointment Heading is Visible
     let makeAppointmentHeading : Locator = page.getByRole('heading', { name: 'Make Appointment' })
     expect(makeAppointmentHeading).toBeVisible({visible : true})
-    
-
-
 })
