@@ -25,17 +25,13 @@ test("Validate Checkout", async ({page}) => {
 
     let expectedPhoneNamesList : Array<string> = ["iPhone 12","Galaxy S20"]
     
-
-
     await signIn.click()
-
     await username.click()
     await usernameInput.click();
     await password.click()
     await passwordInput.click();
     await login.click()
 
-    await page.waitForTimeout(5000)
     await page.waitForSelector("div[class='shelf-item']")
 
     let pricesList : Array<string> = new Array<string>()
