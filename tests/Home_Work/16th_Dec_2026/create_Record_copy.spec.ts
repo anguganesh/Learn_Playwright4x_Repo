@@ -1,0 +1,84 @@
+import {Locator, test} from "@playwright/test"
+import {faker} from "@faker-js/faker"
+
+
+test("Add Employee", async ({page}) => {
+
+    let inputFirstName : string = faker.string.alpha({casing : "lower", length : 5})
+    let inputMiddleName : string = faker.string.alpha({casing : "lower", length : 5})
+    let inputLastName : string = faker.string.alpha({casing : "lower", length : 5})
+    let fullName = `${inputFirstName} ${inputLastName} ${inputMiddleName}`
+    await page.goto("https://opensource-demo.orangehrmlive.com/")
+
+    let username : Locator = page.getByRole("textbox", {name : "Username", exact : true})
+    let password : Locator = page.getByRole("textbox", {name : "Password", exact : true})
+    let login : Locator = page.getByRole("button", {name : "Login"})
+    let menuItem : Locator = page.getByRole("listitem").filter({hasText : /PIM/})
+    let add : Locator = page.getByRole("button", {name : "Add"})
+    let firstName : Locator = page.getByRole("textbox", {name : "First Name", exact : true})
+    let middleName : Locator = page.getByRole("textbox", {name : "Middle Name", exact : true})
+    let lastName : Locator = page.getByRole("textbox", {name : "Last Name", exact : true})
+    let employeeId : Locator = page.locator("//label[text()='Employee Id']/../..//input")
+    let save : Locator = page.getByRole("button", {name : "Save"})
+    let contactDetails : Locator = page.getByRole('link', { name: 'Contact Details' })
+    let nextArrow : Locator = page.locator("i[class*='bi-chevron-right']")
+    let previousArrow : Locator = page.locator("button[class*='oxd-pagination-page-item--previous-next'] > i[class*='bi-chevron-left']")
+    let searchBox : Locator = page.locator("//label[text()='Employee Name']/../..//input")
+    let displayed_value : Locator = page.getByRole("option", {name : fullName})
+    let search : Locator = page.getByRole("button", {name : "Search", exact : true})
+
+    let yesDelete : Locator = page.getByText("Yes, Delete")
+
+    await username.fill("Admin")
+    await password.fill("admin123")
+    await login.click()
+
+    await menuItem.click()
+    await add.click()
+
+    await firstName.fill(inputFirstName)
+    await lastName.fill(inputMiddleName)
+    await middleName.fill(inputLastName)
+    let empid_value = await employeeId.inputValue()
+    await save.click()
+    await page.waitForLoadState("load")
+    await contactDetails.waitFor({state : "visible"})
+
+    console.log(`Full Name : ${fullName}`)
+    console.log(`Employee Id : ${empid_value}`) 
+
+    await menuItem.click()   
+    let isPreviousButtonDisplayed = true
+    
+    do {
+        page.waitForLoadState("domcontentloaded")
+        await page.waitForTimeout(2000)
+        let entireRow : Locator = page.getByRole("row")
+                                    .filter({hasText : inputFirstName})
+        entireRow.waitFor({state : "visible"})
+        await previousArrow.isVisible() ? await previousArrow.click() : isPreviousButtonDisplayed = false
+    } while(isPreviousButtonDisplayed)
+    
+     
+    do {
+        await page.waitForTimeout(2000)
+        let entireRow : Locator = page.getByRole("row")
+                                    .filter({hasText : inputFirstName})
+        entireRow.waitFor({state : "visible"})
+        let count = await entireRow.count()
+
+        if(count > 0) {
+            let checkbox : Locator = entireRow.locator("i[class*='oxd-checkbox-input-icon']")
+            let deletIcon : Locator = entireRow.locator("//i[contains(@class, 'bi-trash')]/parent::button")
+            
+            await checkbox.check()
+            await deletIcon.click()
+            await yesDelete.click()
+            break
+        } else {
+            await nextArrow.isEnabled() ? await nextArrow.click() : new Error("NOT Found the Record")
+        }
+
+    } while(true) 
+    
+})
